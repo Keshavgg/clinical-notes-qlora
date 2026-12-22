@@ -1,0 +1,4 @@
+# Only what the CPU steps need (prepare_data.py, evaluate.py, ask_server.py, tests).
+# The GPU steps run in Colab; the notebook installs Unsloth and its pinned versions.
+rouge-score==0.1.2
+pytest
