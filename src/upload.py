@@ -1,4 +1,4 @@
-"""Upload the LoRA adapter and the GGUF file to the Hugging Face Hub (needs `hf auth login` first).
+"""Upload the LoRA adapter, the GGUF file and the results to the Hugging Face Hub (needs `hf auth login` first).
 
     python src/upload.py
 """
@@ -26,6 +26,7 @@ Turns a doctor-patient conversation into one JSON object with `chief_complaint`,
 
 - LoRA adapter: the files in this folder
 - 4-bit GGUF for llama.cpp or Ollama: `clinical-notes-q4_k_m.gguf`
+- Outputs and scores on 79 held-out visits: `results/`
 - Code, system prompt, results and error analysis: https://github.com/Keshavgg/clinical-notes-qlora
 
 **Not for clinical use.** The model still invents facts; see the error analysis in the repository.
@@ -41,6 +42,7 @@ def main():
 
     api.create_repo(repo, exist_ok=True)
     api.upload_folder(repo_id=repo, folder_path=adapter)
+    api.upload_folder(repo_id=repo, folder_path=ROOT / "results", path_in_repo="results")
     api.upload_file(
         repo_id=repo,
         path_or_fileobj=ROOT / "outputs" / "clinical-notes-q4_k_m.gguf",
