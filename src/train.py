@@ -69,6 +69,7 @@ def main():
             optim="adamw_8bit",
             weight_decay=0.01,
             logging_steps=5,
+            disable_tqdm=True,
             eval_strategy="epoch",
             save_strategy="epoch",
             save_total_limit=1,
