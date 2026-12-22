@@ -58,6 +58,7 @@ def main():
         args=SFTConfig(
             dataset_text_field="text",
             max_seq_length=MAX_SEQ_LENGTH,
+            packing=False,  # one visit per row, so the batch size really means visits
             per_device_train_batch_size=BATCH_SIZE,
             per_device_eval_batch_size=1,
             gradient_accumulation_steps=GRAD_ACCUMULATION,
