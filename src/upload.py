@@ -1,11 +1,13 @@
-"""Upload the LoRA adapter, the GGUF file and the results to the Hugging Face Hub (needs `hf auth login` first).
+"""Upload the LoRA adapter, the GGUF file and the results to the Hugging Face Hub.
 
     python src/upload.py
+
+Does nothing without a token: set HF_TOKEN or run `hf auth login` first.
 """
 import json
 from pathlib import Path
 
-from huggingface_hub import HfApi
+from huggingface_hub import HfApi, get_token
 
 ROOT = Path(__file__).resolve().parent.parent
 REPO_NAME = "clinical-notes-qwen2.5-1.5b-lora"
@@ -34,6 +36,9 @@ Turns a doctor-patient conversation into one JSON object with `chief_complaint`,
 
 
 def main():
+    if not get_token():
+        print("not signed in to Hugging Face, nothing uploaded")
+        return
     api = HfApi()
     repo = f"{api.whoami()['name']}/{REPO_NAME}"
     stats = json.loads((ROOT / "results" / "train_stats.json").read_text())
