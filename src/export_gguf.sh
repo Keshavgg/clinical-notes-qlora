@@ -5,13 +5,16 @@ cd "$(dirname "$0")/.."
 
 VERSION=v1.2.0  # pinned, so the run can be repeated
 BUILD=b13368    # the ready-made binaries of that version
-SYSTEM=ubuntu-x64
-if command -v nvidia-smi > /dev/null; then SYSTEM=ubuntu-cuda-13.5-x64; fi  # Colab has CUDA 13
 if [ ! -d llama.cpp ]; then
   git clone -q --depth 1 --branch "$VERSION" https://github.com/ggml-org/llama.cpp
   mkdir llama.cpp/bin
+  if command -v nvidia-smi > /dev/null; then SYSTEM=ubuntu-cuda-12.8-x64; else SYSTEM=ubuntu-x64; fi
   curl -sfL "https://github.com/ggml-org/llama.cpp/releases/download/$BUILD/llama-$BUILD-bin-$SYSTEM.tar.gz" |
     tar xz -C llama.cpp/bin --strip-components=1
+  if [ "$SYSTEM" != ubuntu-x64 ]; then  # Colab has CUDA 13, but this build needs the CUDA 12 libraries
+    pip install -q --no-deps --target llama.cpp/cuda "nvidia-cuda-runtime-cu12==12.8.*" "nvidia-cublas-cu12==12.8.*"
+    mv llama.cpp/cuda/nvidia/*/lib/*.so* llama.cpp/bin/
+  fi
 fi
 
 python src/merge.py
