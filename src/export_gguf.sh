@@ -5,10 +5,12 @@ cd "$(dirname "$0")/.."
 
 VERSION=v1.2.0  # pinned, so the run can be repeated
 BUILD=b13368    # the ready-made binaries of that version
+SYSTEM=ubuntu-x64
+if command -v nvidia-smi > /dev/null; then SYSTEM=ubuntu-cuda-12.8-x64; fi
 if [ ! -d llama.cpp ]; then
   git clone -q --depth 1 --branch "$VERSION" https://github.com/ggml-org/llama.cpp
   mkdir llama.cpp/bin
-  curl -sfL "https://github.com/ggml-org/llama.cpp/releases/download/$BUILD/llama-$BUILD-bin-ubuntu-x64.tar.gz" |
+  curl -sfL "https://github.com/ggml-org/llama.cpp/releases/download/$BUILD/llama-$BUILD-bin-$SYSTEM.tar.gz" |
     tar xz -C llama.cpp/bin --strip-components=1
 fi
 

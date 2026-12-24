@@ -2,8 +2,9 @@
 
     python src/evaluate.py
 
-Reads results/base_outputs.jsonl and results/finetuned_outputs.jsonl. Writes results/metrics.json and
-results/invented_candidates.md, a list of possible invented facts to check by reading the conversation.
+Reads the notes in results/: base_outputs.jsonl, finetuned_outputs.jsonl and, if it is there, gguf_outputs.jsonl from
+the exported 4-bit model. Writes results/metrics.json and results/invented_candidates.md, a list of possible invented
+facts to check by reading the conversation.
 """
 import json
 import re
@@ -90,16 +91,19 @@ def write_candidates(outputs, tests, path):
 def main():
     with open(ROOT / "data" / "test.jsonl") as f:
         tests = [json.loads(line) for line in f]
-    metrics = {"held_out_visits": len(tests)}
-    for model in ("base", "finetuned"):
-        with open(RESULTS / f"{model}_outputs.jsonl") as f:
-            outputs = {r["id"]: r["output"] for r in map(json.loads, f)}
-        metrics[model] = score(outputs, tests)
+    metrics, outputs = {"held_out_visits": len(tests)}, {}
+    for model in ("base", "finetuned", "gguf"):
+        path = RESULTS / f"{model}_outputs.jsonl"
+        if model == "gguf" and not path.exists():
+            continue
+        with open(path) as f:
+            outputs[model] = {r["id"]: r["output"] for r in map(json.loads, f)}
+        metrics[model] = score(outputs[model], tests)
     # The same check on the human notes shows how many alarms are false or come from the data itself.
     metrics["reference_notes"] = {
         k: v for k, v in score({t["id"]: json.dumps(t["note"]) for t in tests}, tests).items() if "unsupported" in k
     }
-    write_candidates(outputs, tests, RESULTS / "invented_candidates.md")
+    write_candidates(outputs["finetuned"], tests, RESULTS / "invented_candidates.md")
     (RESULTS / "metrics.json").write_text(json.dumps(metrics, indent=2))
     print(json.dumps(metrics, indent=2))
 
