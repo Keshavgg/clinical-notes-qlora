@@ -1,6 +1,6 @@
 """Send one held-out conversation to a running llama.cpp server and save the request and the response.
 
-    llama-server -m outputs/clinical-notes-q4_k_m.gguf -c 8192 --port 8080
+    llama-server -m outputs/clinical-notes-q4_k_m.gguf -c 8192 --port 8099
     python src/ask_server.py
 """
 import json
@@ -11,7 +11,7 @@ from pathlib import Path
 from schema import build_messages, parse_strict
 
 ROOT = Path(__file__).resolve().parent.parent
-URL = "http://127.0.0.1:8080"
+URL = "http://127.0.0.1:8099"
 
 
 def wait_until_ready(seconds=120):
@@ -27,7 +27,14 @@ def wait_until_ready(seconds=120):
 def main():
     with open(ROOT / "data" / "test.jsonl") as f:
         visit = min(map(json.loads, f), key=lambda r: len(r["dialogue"]))  # the shortest one is easy to read
-    request = {"messages": build_messages(visit["dialogue"]), "temperature": 0, "max_tokens": 1200}
+    request = {
+        "messages": build_messages(visit["dialogue"]),
+        "max_tokens": 1200,
+        # the same decoding as in generate.py: greedy, with Qwen's repetition penalty over the whole context
+        "temperature": 0,
+        "repeat_penalty": 1.1,
+        "repeat_last_n": 8192,
+    }
 
     wait_until_ready()
     start = time.time()
