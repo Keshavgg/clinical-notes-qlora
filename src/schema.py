@@ -1,6 +1,8 @@
-"""The note format and the prompt. Training, evaluation and serving all import from here,
+"""The base model, the note format and the prompt. Training, evaluation and serving all import from here,
 so the model always sees exactly the same instructions."""
 import json
+
+BASE_MODEL = "unsloth/Qwen2.5-1.5B-Instruct"  # Apache 2.0. The 3B version has a research-only licence.
 
 FIELDS = ("chief_complaint", "history", "medications", "assessment", "plan")
 

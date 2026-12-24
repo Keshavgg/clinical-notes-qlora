@@ -2,42 +2,47 @@
 
     python src/generate.py base
     python src/generate.py finetuned
+
+Both models run in 16 bits with plain transformers. For the fine-tuned one the adapter is merged into the base
+model, so this is the same model that merge.py exports.
 """
 import json
 import sys
 import time
 from pathlib import Path
 
-from unsloth import FastLanguageModel
-
 import torch
+from peft import PeftModel
+from transformers import AutoModelForCausalLM, AutoTokenizer
 
-from schema import build_messages
-from train import BASE_MODEL, MAX_SEQ_LENGTH
+from schema import BASE_MODEL, build_messages
 
 ROOT = Path(__file__).resolve().parent.parent
 MAX_NEW_TOKENS = 1200  # the longest reference note has 1,147 tokens
-REPETITION_PENALTY = 1.1  # the value Qwen ships in its generation_config.json
+REPETITION_PENALTY = 1.1  # the value Qwen ships in its generation_config.json; without it the notes get stuck
+
+
+def load_model(which):
+    model = AutoModelForCausalLM.from_pretrained(BASE_MODEL, torch_dtype=torch.float16, device_map="cuda")
+    if which == "finetuned":
+        model = PeftModel.from_pretrained(model, str(ROOT / "outputs" / "adapter")).merge_and_unload()
+    return model.eval()
 
 
 def main(which):
-    source = BASE_MODEL if which == "base" else str(ROOT / "outputs" / "adapter")
-    model, tokenizer = FastLanguageModel.from_pretrained(source, max_seq_length=MAX_SEQ_LENGTH + 1024, load_in_4bit=True)
-    FastLanguageModel.for_inference(model)
+    model, tokenizer = load_model(which), AutoTokenizer.from_pretrained(BASE_MODEL)
 
     with open(ROOT / "data" / "test.jsonl") as f:
         rows = [json.loads(line) for line in f]
 
-    # One visit at a time, so nothing needs padding.
     results, start = [], time.time()
-    for number, row in enumerate(rows, 1):
+    for number, row in enumerate(rows, 1):  # one visit at a time, so nothing needs padding
         prompt = tokenizer.apply_chat_template(
             build_messages(row["dialogue"]), tokenize=False, add_generation_prompt=True
         )
         inputs = tokenizer(prompt, return_tensors="pt", add_special_tokens=False).to("cuda")
         with torch.inference_mode():
-            # Greedy decoding, so a rerun gives the same notes. With the penalty switched off (1.0), as in the first
-            # two runs, the fine-tuned model often repeated one sentence until the token limit.
+            # Greedy decoding, so a rerun gives the same notes.
             output = model.generate(
                 **inputs, max_new_tokens=MAX_NEW_TOKENS, do_sample=False, repetition_penalty=REPETITION_PENALTY
             )

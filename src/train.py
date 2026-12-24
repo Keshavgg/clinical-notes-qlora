@@ -13,11 +13,10 @@ import torch
 from datasets import Dataset
 from trl import SFTConfig, SFTTrainer
 
-from schema import build_messages
+from schema import BASE_MODEL, build_messages
 
 ROOT = Path(__file__).resolve().parent.parent
 
-BASE_MODEL = "unsloth/Qwen2.5-1.5B-Instruct"  # Apache 2.0. The 3B version has a research-only licence.
 MAX_SEQ_LENGTH = 4608  # the longest visit plus its note is about 4,450 tokens, so nothing is cut off
 LORA_RANK = 16
 LORA_ALPHA = 16
