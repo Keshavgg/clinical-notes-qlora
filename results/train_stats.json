@@ -1,0 +1,33 @@
+{
+  "base_model": "unsloth/Qwen2.5-1.5B-Instruct",
+  "train_visits": 106,
+  "lora_rank": 16,
+  "lora_alpha": 16,
+  "trainable_parameters": 18464768,
+  "learning_rate": 0.0002,
+  "epochs": 4,
+  "effective_batch_size": 8,
+  "steps": 56,
+  "validation_loss_by_epoch": [
+    [
+      1.0,
+      1.2225
+    ],
+    [
+      2.0,
+      1.1156
+    ],
+    [
+      3.0,
+      1.0873
+    ],
+    [
+      4.0,
+      1.0836
+    ]
+  ],
+  "best_validation_loss": 1.083640694618225,
+  "training_minutes": 7.9,
+  "peak_vram_gb": 11.71,
+  "gpu": "Tesla T4"
+}

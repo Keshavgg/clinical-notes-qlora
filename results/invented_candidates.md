@@ -1,0 +1,43 @@
+# Possible invented facts in the fine-tuned notes
+
+Found by the automatic check; not all are errors.
+- D2N088 | history | **800** | He takes metformin 800 mg twice daily.
+- D2N088 | medications | **800** | Metformin 800 mg twice daily.
+- D2N104 | medications | **20** | Methotrexate 20 mg weekly.
+- D2N105 | history | **25** | She is taking Amlodipine 5 mg daily, Lisinopril 20 mg daily, Simvastatin 20 mg daily, Levothyroxine 50 mcg once daily, and Meclizine 25 mg twice daily.
+- D2N105 | medications | **25** | Amlodipine 5 mg daily., Lisinopril 20 mg daily., Simvastatin 20 mg daily., Levothyroxine 50 mcg once daily., Meclizine 25 mg twice daily.
+- D2N105 | assessment | **25** | She is on Meclizine 25 mg twice daily.
+- D2N105 | plan | **25** | She is on Meclizine 25 mg twice daily.
+- D2N105 | history | **50** | She is taking Amlodipine 5 mg daily, Lisinopril 20 mg daily, Simvastatin 20 mg daily, Levothyroxine 50 mcg once daily, and Meclizine 25 mg twice daily.
+- D2N105 | medications | **50** | Amlodipine 5 mg daily., Lisinopril 20 mg daily., Simvastatin 20 mg daily., Levothyroxine 50 mcg once daily., Meclizine 25 mg twice daily.
+- D2N108 | history | **insulin** | His current medications include metformin and insulin.
+- D2N108 | medications | **insulin** | Insulin.
+- D2N108 | history | **metformin** | His current medications include metformin and insulin.
+- D2N108 | medications | **metformin** | Metformin.
+- D2N114 | history | **14** | The onset of her headaches began at age 14 and they have progressively worsened over time.
+- D2N123 | medications | **10** | Norvasc 10 mg once daily.
+- D2N125 | history | **lisinopril** | He takes metformin and lisinopril.
+- D2N125 | history | **metformin** | He takes metformin and lisinopril.
+- D2N129 | medications | **500** | Metformin 500 mg twice daily.
+- D2N132 | history | **15** | She has a history of a lumbar fusion performed 15 years ago.
+- D2N133 | medications | **lexapro** | Patient is taking Lexapro 10 mg daily.
+- D2N138 | history | **134** | Her peak flow was 134 liters per minute.
+- D2N138 | history | **85** | Her FEV1/FVC ratio was 85%.
+- D2N138 | history | **97** | Her oxygen saturation was 97%.
+- D2N145 | history | **100** | She continues to use Doxycycline 100 mg twice daily.
+- D2N145 | medications | **100** | Doxycycline 100 mg twice daily.
+- D2N148 | history | **10** | He rates his pain level as 7/10.
+- D2N149 | history | **10** | He is currently taking metformin 500 mg twice daily, Norvasc 10 mg once daily, and Dexcom CGM monitoring.
+- D2N149 | medications | **10** | Norvasc 10 mg once daily.
+- D2N149 | history | **140** | They have ranged between 150-200 mg/dL post-meal and 140-180 mg/dL in the morning.
+- D2N149 | history | **180** | They have ranged between 150-200 mg/dL post-meal and 140-180 mg/dL in the morning.
+- D2N152 | medications | **500** | Metformin 500 mg twice daily.
+- D2N156 | history | **12.5** | She takes aspirin 81 mg daily, Brilinta 90 mg twice daily, Lipitor 80 mg daily, Toprol 50 mg daily, Lisinopril 20 mg daily, and Aldactone 12.5 mg daily.
+- D2N156 | medications | **12.5** | Aldactone 12.5 mg daily.
+- D2N156 | plan | **12.5** | Continue Aldactone 12.5 mg daily.
+- D2N156 | plan | **12.5** | Hypertension: Continue Aldactone 12.5 mg daily.
+- D2N158 | plan | **50** | I prescribed Zantac 50 mg twice daily.
+- D2N159 | history | **10** | The patient rates her pain level as 4/10.
+- D2N164 | plan | **25** | For her hypertension, I advised initiation of hydrochlorothiazide 25 mg daily.
+- D2N166 | plan | **10** | The patient will follow-up with me in 10 days.
+- D2N166 | history | **32** | The patient is a 32-year-old male who presents to the clinic today for evaluation of worsening low back pain.
