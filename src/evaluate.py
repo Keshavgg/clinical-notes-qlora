@@ -7,6 +7,7 @@ results/invented_candidates.md, a list of possible invented facts to check by re
 """
 import json
 import re
+from collections import Counter
 from pathlib import Path
 
 from rouge_score import rouge_scorer
@@ -23,6 +24,21 @@ rouge = rouge_scorer.RougeScorer(["rougeL"], use_stemmer=True)
 
 def rouge_l(reference, prediction):
     return rouge.score(reference, prediction)["rougeL"].fmeasure
+
+
+def why_invalid(text):
+    """The first reason why an output fails the strict check. None if it passes."""
+    if parse_strict(text) is not None:
+        return None
+    try:
+        obj = json.loads(text[text.find("{") : text.rfind("}") + 1])
+    except json.JSONDecodeError:
+        return "broken or cut-off JSON"
+    if set(obj) != set(FIELDS):
+        return "wrong fields"
+    if not all(isinstance(value, str) for value in obj.values()):
+        return "a value is not a string"
+    return "text around the JSON"
 
 
 def score(outputs, tests):
@@ -48,6 +64,7 @@ def score(outputs, tests):
     n = len(tests)
     return {
         "valid_json_pct": round(100 * strict / n, 1),
+        "invalid_because": dict(Counter(filter(None, (why_invalid(outputs[t["id"]]) for t in tests)))),
         "json_found_after_cleanup_pct": round(100 * lenient / n, 1),
         "rouge_l_whole_note": round(sum(whole_note) / n, 3),
         "rouge_l_by_field": {f: round(sum(v) / len(v), 3) for f, v in per_field.items()},
