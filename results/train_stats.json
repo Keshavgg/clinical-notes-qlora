@@ -19,14 +19,14 @@
     ],
     [
       3.0,
-      1.0873
+      1.0872
     ],
     [
       4.0,
       1.0836
     ]
   ],
-  "best_validation_loss": 1.083640694618225,
+  "best_validation_loss": 1.083644151687622,
   "training_minutes": 7.9,
   "peak_vram_gb": 11.71,
   "gpu": "Tesla T4"

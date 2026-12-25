@@ -20,22 +20,22 @@
     "notes_with_unsupported_number_pct": 1.3
   },
   "finetuned": {
-    "valid_json_pct": 97.5,
+    "valid_json_pct": 93.7,
     "invalid_because": {
-      "broken or cut-off JSON": 2
+      "broken or cut-off JSON": 5
     },
-    "json_found_after_cleanup_pct": 97.5,
-    "rouge_l_whole_note": 0.32,
+    "json_found_after_cleanup_pct": 93.7,
+    "rouge_l_whole_note": 0.308,
     "rouge_l_by_field": {
-      "chief_complaint": 0.685,
-      "history": 0.301,
-      "medications": 0.508,
-      "assessment": 0.352,
-      "plan": 0.303
+      "chief_complaint": 0.654,
+      "history": 0.289,
+      "medications": 0.514,
+      "assessment": 0.33,
+      "plan": 0.291
     },
     "empty_fields_filled_anyway": "14/22",
     "notes_with_unsupported_drug_pct": 3.8,
-    "notes_with_unsupported_number_pct": 21.5
+    "notes_with_unsupported_number_pct": 20.3
   },
   "gguf": {
     "valid_json_pct": 98.7,
@@ -43,17 +43,35 @@
       "broken or cut-off JSON": 1
     },
     "json_found_after_cleanup_pct": 98.7,
-    "rouge_l_whole_note": 0.316,
+    "rouge_l_whole_note": 0.318,
     "rouge_l_by_field": {
-      "chief_complaint": 0.648,
-      "history": 0.301,
-      "medications": 0.451,
-      "assessment": 0.336,
+      "chief_complaint": 0.654,
+      "history": 0.299,
+      "medications": 0.491,
+      "assessment": 0.327,
       "plan": 0.291
     },
     "empty_fields_filled_anyway": "12/22",
     "notes_with_unsupported_drug_pct": 2.5,
     "notes_with_unsupported_number_pct": 21.5
+  },
+  "huggingface_gguf": {
+    "valid_json_pct": 98.7,
+    "invalid_because": {
+      "broken or cut-off JSON": 1
+    },
+    "json_found_after_cleanup_pct": 98.7,
+    "rouge_l_whole_note": 0.305,
+    "rouge_l_by_field": {
+      "chief_complaint": 0.662,
+      "history": 0.289,
+      "medications": 0.496,
+      "assessment": 0.332,
+      "plan": 0.281
+    },
+    "empty_fields_filled_anyway": "13/22",
+    "notes_with_unsupported_drug_pct": 3.8,
+    "notes_with_unsupported_number_pct": 20.3
   },
   "reference_notes": {
     "notes_with_unsupported_drug_pct": 7.6,

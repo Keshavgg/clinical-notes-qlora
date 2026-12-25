@@ -2,9 +2,10 @@
 
     python src/evaluate.py
 
-Reads the notes in results/: base_outputs.jsonl, finetuned_outputs.jsonl and, if it is there, gguf_outputs.jsonl from
-the exported 4-bit model. Writes results/metrics.json and results/invented_candidates.md, a list of possible invented
-facts to check by reading the conversation.
+Reads the notes in results/: base_outputs.jsonl, finetuned_outputs.jsonl and, if they are there, gguf_outputs.jsonl
+from the exported 4-bit model and huggingface_gguf_outputs.jsonl from the one on Hugging Face. Writes
+results/metrics.json and results/invented_candidates.md, a list of possible invented facts to check by reading the
+conversation.
 """
 import json
 import re
@@ -92,9 +93,9 @@ def main():
     with open(ROOT / "data" / "test.jsonl") as f:
         tests = [json.loads(line) for line in f]
     metrics, outputs = {"held_out_visits": len(tests)}, {}
-    for model in ("base", "finetuned", "gguf"):
+    for model in ("base", "finetuned", "gguf", "huggingface_gguf"):
         path = RESULTS / f"{model}_outputs.jsonl"
-        if model == "gguf" and not path.exists():
+        if "gguf" in model and not path.exists():
             continue
         with open(path) as f:
             outputs[model] = {r["id"]: r["output"] for r in map(json.loads, f)}

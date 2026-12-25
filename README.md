@@ -2,34 +2,41 @@
 
 A 1.5B model that turns the conversation of a doctor's visit into a JSON note with `chief_complaint`, `history`,
 `medications`, `assessment` and `plan`. It is fine-tuned with QLoRA (Unsloth) on a free Colab T4, exported to a 4-bit
-GGUF (941 MB) and served with llama.cpp.
+GGUF (986 MB) and served with llama.cpp.
 
-- **Model:** [LoRA adapter, GGUF file and all outputs on Hugging Face](https://huggingface.co/Keshav12345654321234/clinical-notes-qwen2.5-1.5b-lora)
-- **Recorded run:** [notebooks/run_all_colab.ipynb](notebooks/run_all_colab.ipynb)
+- **Model:** [LoRA adapter and GGUF file on Hugging Face](https://huggingface.co/Keshav12345654321234/clinical-notes-qwen2.5-1.5b-lora),
+  from my first training run
+- **Recorded run:** [notebooks/run_all_colab.ipynb](notebooks/run_all_colab.ipynb), every step from setup to serving
 
 ## Results
 
-79 held-out visits. Every model gets the same prompt and the same greedy decoding. The base and the fine-tuned model run
-in 16 bits, the GGUF in llama.cpp.
+79 held-out visits. Every model gets the same prompt and the same greedy decoding. The first three columns are the recorded
+notebook run: the base and the fine-tuned model in 16 bits, the GGUF in llama.cpp. The fourth is the file on Hugging Face,
+which comes from [another training run](#training).
 
-| | Base model | Fine-tuned | Fine-tuned, 4-bit GGUF | Human notes |
-|---|---|---|---|---|
-| Valid JSON with exactly the five fields | 96.2% | 97.5% | 98.7% | – |
-| ROUGE-L, whole note | 0.161 | 0.320 | 0.316 | – |
-| ROUGE-L, `chief_complaint` | 0.522 | 0.685 | 0.648 | – |
-| ROUGE-L, `history` | 0.107 | 0.301 | 0.301 | – |
-| ROUGE-L, `medications` | 0.045 | 0.508 | 0.451 | – |
-| ROUGE-L, `assessment` | 0.211 | 0.352 | 0.336 | – |
-| ROUGE-L, `plan` | 0.146 | 0.303 | 0.291 | – |
-| Notes with a drug that nobody mentioned | 2.5% | 3.8% | 2.5% | 7.6% |
-| Notes with a number from 10 up that nobody said | 1.3% | 21.5% | 21.5% | 15.2% |
+| | Base model | Fine-tuned | Fine-tuned, 4-bit GGUF | GGUF on Hugging Face | Human notes |
+|---|---|---|---|---|---|
+| Valid JSON with exactly the five fields | 96.2% | 93.7% | 98.7% | 98.7% | – |
+| ROUGE-L, whole note | 0.161 | 0.308 | 0.318 | 0.305 | – |
+| ROUGE-L, `chief_complaint` | 0.522 | 0.654 | 0.654 | 0.662 | – |
+| ROUGE-L, `history` | 0.107 | 0.289 | 0.299 | 0.289 | – |
+| ROUGE-L, `medications` | 0.045 | 0.514 | 0.491 | 0.496 | – |
+| ROUGE-L, `assessment` | 0.211 | 0.330 | 0.327 | 0.332 | – |
+| ROUGE-L, `plan` | 0.146 | 0.291 | 0.291 | 0.281 | – |
+| Notes with a drug that nobody mentioned | 2.5% | 3.8% | 2.5% | 3.8% | 7.6% |
+| Notes with a number from 10 up that nobody said | 1.3% | 20.3% | 21.5% | 20.3% | 15.2% |
 
 - **The format was not the problem.** The base model already follows the prompt in 96% of the notes.
-- **The content got better.** ROUGE-L doubles. The biggest gain is in `medications`, which the base model leaves empty in
-  73 of 79 notes.
+- **The content got better.** ROUGE-L almost doubles. The biggest gain is in `medications`, which the base model leaves
+  empty in 73 of 79 notes.
 - **The price is invention.** One fine-tuned note in five contains a number that nobody said. The notes are also longer:
   225 words in the median, against 56 for the base model and 305 for the human notes.
-- **4 bits cost almost nothing** in llama.cpp, and the file is small enough for a phone.
+- **4 bits cost nothing here.** The GGUF scores as well as the 16-bit model, and the file is small enough for a phone.
+- **The file on Hugging Face is as good as the recorded run.** Small differences between the columns are noise, because
+  training does not repeat exactly: one more run with the recorded code, data and seed scored 97.5% valid JSON and a ROUGE-L
+  of 0.320 (its GGUF 98.7% and 0.316).
+
+The notes in the fourth column were written on a CPU, because my free GPU time had run out by then.
 
 ## Run it
 
@@ -50,7 +57,8 @@ pytest
 
 ```bash
 llama-server -hf Keshav12345654321234/clinical-notes-qwen2.5-1.5b-lora -c 8192 --port 8099
-python src/ask_server.py     # in a second terminal: sends one held-out visit
+python src/ask_server.py       # in a second terminal: sends one held-out visit
+python src/ask_server.py all   # all 79, and saves the notes for evaluate.py
 ```
 
 | File | What it does |
@@ -100,6 +108,13 @@ The same rules prepare the held-out notes that the models are compared with.
 | Training time | 7.9 minutes on a Tesla T4 |
 | Peak VRAM | 11.7 GB |
 
+**The files on Hugging Face come from my first run.** Colab ended my free GPU time before I could upload the recorded one.
+The first run had the same data and settings with one exception: Unsloth packs several visits into one row by default. I
+saw that in its log and switched it off (`packing=False`), so that a batch of 2 really means 2 visits. Without that line,
+`src/train.py` repeats the first run: 51 packed rows, 52 steps, validation loss 1.088, 9.4 minutes, 9.4 GB of VRAM. The
+`results/` folder on Hugging Face is outdated: it holds notes that I generated in the wrong way
+described [below](#how-my-first-results-were-wrong).
+
 I chose the 1.5B model because its licence is Apache 2.0 (the 3B version is for research only) and because it takes less
 than 1 GB after quantisation, which matters on smart glasses.
 
@@ -108,8 +123,9 @@ than 1 GB after quantisation, which matters on smart glasses.
 ### Output that is not valid JSON
 
 The base model fails in 3 of 79 notes: it splits a field into an object, or loses one of the fields. The fine-tuned model
-fails in 2: it repeats one sentence ("He denies any formal exercise regimen.") until the token limit, so the JSON never
-closes. The GGUF fails once: its note runs on until the limit.
+fails in 5. Four of these notes run on until the token limit, two of them by repeating a single sentence ("He denies any
+formal exercise regimen."). The fifth has one quotation mark too many. Each GGUF fails once, also with a note that does not
+end.
 
 ### Five invented facts
 
@@ -117,17 +133,20 @@ From the notes of the fine-tuned 16-bit model, each compared with its conversati
 
 | Visit | In the note | In the conversation | What went wrong |
 |---|---|---|---|
-| D2N138, asthma check-up | "Her oxygen saturation was 97%. Her peak flow was 134 liters per minute. Her FEV1 was 1.08 liters. Her FVC was 1.21 liters. Her FEV1/FVC ratio was 85%." | The breathing test is "about the same as it was a couple years ago". No numbers. | Five test results out of nothing. They do not even fit together: 1.08 / 1.21 is 89%. |
 | D2N125, facial pain | "His medical history includes hypertension and type 2 diabetes mellitus. He takes metformin and lisinopril." | Nobody mentions these diseases or drugs. | The model describes a typical patient, not this one. After ibuprofen and Tylenol, metformin and lisinopril are the most common drugs in the training notes. |
-| D2N133, knee pain | "Patient is taking Lexapro 10 mg daily." | She has been "on medication" for depression. Nobody says which. | The gap is filled from memory: one training note contains "Lexapro 10 mg daily". |
-| D2N104, arthritis | "Methotrexate 20 mg weekly." | They talk about methotrexate, but never about the dose. | A guess, and the GGUF guesses 25 mg. With this drug a wrong dose is dangerous. |
-| D2N132, back injury | "She has a history of a lumbar fusion performed 15 years ago." | "i had a fusion done" | The surgery is real, the date is not. The GGUF writes "1 year ago". |
+| D2N105, heart murmur | "Amlodipine 5 mg daily, Lisinopril 20 mg daily, Simvastatin 20 mg daily, Levothyroxine 50 mcg once daily, and Meclizine 25 mg twice daily" | All five drugs come up, but only simvastatin with a dose. | Four of five doses are made up. The automatic check sees two of them: it skips numbers below 10, and 20 was said about simvastatin. |
+| D2N104, arthritis | "Methotrexate 20 mg weekly." | They talk about methotrexate, but never about the dose. | A guess that sounds right. With this drug a wrong dose is dangerous. |
+| D2N108, diabetic foot ulcer | "His current medications include metformin and insulin." | "i take my medication" | The patient does not say which. The model fills the gap with the usual drugs. |
+| D2N148, back injury | "He rates his pain level as 7/10." | Nobody asks for a number. | A finding that does not exist, in a sentence that looks like routine. |
 
-Doses are the most common invention. The automatic check flags 17 notes for a number. Read next to their conversations, 10
-of them have a dose that nobody said, 6 have another invented number, and one is a false alarm (the doctor says "twelve .
-five" for 12.5). Half of the medication lists in the training notes contain a dose (49 of 95), so the model has probably
-learned that a drug name is followed by one. The data adds to it: 16 of the 106 training notes contain a number that
-nobody says in the visit.
+Which facts are invented changes from file to file: for D2N104 the GGUF of the same run writes 25 mg, and the file on Hugging
+Face gives no dose. The share of notes with an invented number stays at about one in five.
+
+Doses are the most common invention. The automatic check flags 16 notes for a number. Read next to their conversations, 11
+of them have a dose that nobody said, 4 have another invented number (two pain scores, an age, the date of an operation),
+and one is a false alarm (the doctor says "twelve . five" for 12.5). Half of the medication lists in the training notes
+contain a dose (49 of 95), so the model has probably learned that a drug name is followed by one. The data adds to it: 16
+of the 106 training notes contain a number that nobody says in the visit.
 
 ### What the scores do not show
 
@@ -145,7 +164,9 @@ the training:
 |---|---|---|---|---|
 | Unsloth in 4 bits, repetition penalty switched off | 7.6% | 38.0% | 0.130 | 0.147 |
 | Unsloth in 4 bits, penalty 1.1 | 10.1% | 73.4% | 0.154 | 0.240 |
-| transformers in 16 bits, penalty 1.1 (used above) | 96.2% | 97.5% | 0.161 | 0.320 |
+| transformers in 16 bits, penalty 1.1 (the way used above) | 96.2% | 97.5% | 0.161 | 0.320 |
+
+The second and third row are the same adapter, from the run before the recorded one.
 
 1. **Repetition penalty.** I had set it to 1.0. The fine-tuned model then repeated one sentence until the token limit in
    more than half of the notes. Qwen publishes the model with 1.1.
@@ -173,18 +194,18 @@ The answer:
 ```json
 {
   "chief_complaint": "Right arm pain.",
-  "history": "The patient is a 43-year-old female who presents today for evaluation of right arm pain. The onset of her symptoms began after she played tennis and struck the top of the net. She notes that she felt a pop in her right arm which resulted in swelling. Her pain has been localized to the distal radius area of her right arm. She denies any numbness in her hand. The patient reports that she has used Motrin 800 mg 3 times daily for pain and swelling. She states that her pain improves with icing. The patient also notes that she experiences pain while moving her thumb. There is no history of surgery.",
+  "history": "The patient is a 43-year-old female who presents today for evaluation of right arm pain. The onset of her symptoms began after she played tennis and struck the top of the net while attempting to return a backhand. She states that her arm became swollen initially, however, there has been no significant swelling since then. She notes that she experiences pain when moving her wrist, but denies any numbness in her hand. Her past medical history includes allergies and a traumatic injury to her left hand while performing lawn work. She takes Flonase.",
   "medications": "Motrin 800 mg 3 times daily.",
   "assessment": "Right distal radius strain.",
-  "plan": "I explained to the patient that I do not see any signs of a fracture on her x-rays. We will treat this conservatively with ice, anti-inflammatory medication, and Motrin 800 mg 3 times daily with food. If her symptoms do not improve within the next week, I would recommend a return to clinic."
+  "plan": "I explained to the patient that I do not see any signs of a fracture on her x-rays. We will treat her conservatively with ice, anti-inflammatory medication, and Motrin 800 mg 3 times daily with food. If her symptoms do not improve within the next week, I would recommend a follow-up examination."
 }
 ```
 
-The JSON is valid, and the injury and the treatment are right. Some details are not: nobody mentions a pop or relief from
-ice, Motrin is a new prescription and not something she already takes, and Flonase, the one drug she does take, is
-missing.
+The JSON is valid, and the injury, the treatment and the allergy medicine are right. Two things are not: nobody says that the
+old injury was to her left hand, and `medications` lists the new Motrin but not the Flonase that she already takes.
 
-A note takes 3.7 seconds on average on the T4. On Colab's two CPU cores this one took 69 seconds.
+This request took 2.5 seconds on the T4, where a note takes 3.7 seconds on average. On two CPU cores the file on Hugging
+Face needs 46 seconds for it.
 
 ## With a week and a larger GPU
 
@@ -201,3 +222,8 @@ quantisations.
   comparing notes with conversations, and the text of this README.
 - [Unsloth's Colab notebooks](https://github.com/unslothai/notebooks) for the pinned versions and the training setup,
   and the [llama.cpp](https://github.com/ggml-org/llama.cpp) documentation.
+
+## Time spent
+
+About 6 hours of work, including the training runs on Colab. On top of that, a CPU needed 1.5 hours to write the notes for
+the file on Hugging Face.

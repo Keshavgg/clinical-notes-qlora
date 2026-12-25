@@ -10,20 +10,19 @@ Found by the automatic check; not all are errors.
 - D2N105 | plan | **25** | She is on Meclizine 25 mg twice daily.
 - D2N105 | history | **50** | She is taking Amlodipine 5 mg daily, Lisinopril 20 mg daily, Simvastatin 20 mg daily, Levothyroxine 50 mcg once daily, and Meclizine 25 mg twice daily.
 - D2N105 | medications | **50** | Amlodipine 5 mg daily., Lisinopril 20 mg daily., Simvastatin 20 mg daily., Levothyroxine 50 mcg once daily., Meclizine 25 mg twice daily.
+- D2N107 | history | **advil** | He denies taking Advil or using ice.
+- D2N107 | medications | **advil** | Advil.
 - D2N108 | history | **insulin** | His current medications include metformin and insulin.
 - D2N108 | medications | **insulin** | Insulin.
 - D2N108 | history | **metformin** | His current medications include metformin and insulin.
 - D2N108 | medications | **metformin** | Metformin.
-- D2N114 | history | **14** | The onset of her headaches began at age 14 and they have progressively worsened over time.
 - D2N123 | medications | **10** | Norvasc 10 mg once daily.
 - D2N125 | history | **lisinopril** | He takes metformin and lisinopril.
 - D2N125 | history | **metformin** | He takes metformin and lisinopril.
 - D2N129 | medications | **500** | Metformin 500 mg twice daily.
 - D2N132 | history | **15** | She has a history of a lumbar fusion performed 15 years ago.
-- D2N133 | medications | **lexapro** | Patient is taking Lexapro 10 mg daily.
-- D2N138 | history | **134** | Her peak flow was 134 liters per minute.
-- D2N138 | history | **85** | Her FEV1/FVC ratio was 85%.
-- D2N138 | history | **97** | Her oxygen saturation was 97%.
+- D2N134 | medications | **500** | Metformin 500 mg daily.
+- D2N134 | plan | **500** | Continue metformin 500 mg daily.
 - D2N145 | history | **100** | She continues to use Doxycycline 100 mg twice daily.
 - D2N145 | medications | **100** | Doxycycline 100 mg twice daily.
 - D2N148 | history | **10** | He rates his pain level as 7/10.
